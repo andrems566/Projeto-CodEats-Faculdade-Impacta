@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deletar Usuário</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+    body { background:#f4f4f4; display:flex; justify-content:center; align-items:center; height:100vh; }
+    .container { width:400px; background:white; padding:25px; border-radius:12px; box-shadow:0 0 15px rgba(0,0,0,0.2); }
+    h1 { text-align:center; margin-bottom:20px; color:#333; }
+    input { width:100%; padding:12px; margin-bottom:15px; border:1px solid #ccc; border-radius:8px; font-size:16px; }
+    button { width:100%; padding:14px; border:none; border-radius:8px; background:#dc3545; color:white; font-size:16px; cursor:pointer; transition:0.3s; }
+    button:hover { background:#b02a37; }
+    .voltar { margin-top:15px; background:#6c757d; }
+    .voltar:hover { background:#565e64; }
+    #mensagem { margin-top:15px; text-align:center; font-weight:bold; min-height: 20px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Deletar Usuário</h1>
+    <input type="number" id="idUsuario" placeholder="Digite o ID do usuário">
+    <button onclick="deletarUsuario()">❌ Deletar Usuário</button>
+    <button class="voltar" onclick="window.location.href='Opocoes.html'">⬅ Voltar</button>
+    <div id="mensagem"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xano/js-sdk@latest/dist/xano.min.js"></script>
+  <script>
+// Configuração do cliente Xano
+const xano = new XanoClient({
+  apiGroupBaseUrl: "https://x8ki-letl-twmt.n7.xano.io/api:r7CMbdeZ"
+});
+
+const inputId = document.getElementById("idUsuario");
+const mensagem = document.getElementById("mensagem");
+
+// BUSCA O NOME AO DIGITAR O ID PARA CONFIRMAÇÃO VISUAL
+inputId.addEventListener('input', async () => {
+  const id = inputId.value;
+  if (!id) {
+    mensagem.innerHTML = "";
+    return;
+  }
+
+  try {
+    // Ajuste a rota '/usu_rioadmim' se o nome da tabela no Xano for diferente
+    const response = await xano.get(`/usu_rioadmim/${id}`);
+    const data = response.body || response; 
+
+    if (data && (data.nome || data.name)) {
+      const nome = data.nome || data.name;
+      mensagem.innerHTML = `Usuário: <span style="color: #333">${nome}</span>`;
+      mensagem.style.color = "#007bff";
+    }
+  } catch (erro) {
+    mensagem.innerHTML = "⚠️ Usuário não encontrado";
+    mensagem.style.color = "orange";
+  }
+});
+
+// FUNÇÃO PARA DELETAR
+async function deletarUsuario() {
+  const id = inputId.value;
+
+  if (!id) {
+    mensagem.innerHTML = "Digite um ID válido";
+    mensagem.style.color = "red";
+    return;
+  }
+
+  if (!confirm("Tem certeza que deseja deletar este usuário permanentemente?")) return;
+
+  try {
+    await xano.delete(`/usu_rioadmim/${id}`);
+    
+    mensagem.innerHTML = "✅ Usuário deletado com sucesso!";
+    mensagem.style.color = "green";
+    inputId.value = ""; 
+  } catch (erro) {
+    console.error(erro);
+    mensagem.innerHTML = "❌ Erro ao deletar: Verifique o ID ou permissões.";
+    mensagem.style.color = "red";
+  }
+}
+  </script>
+</body>
+</html>

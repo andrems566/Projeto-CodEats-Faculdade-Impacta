@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Funcionários - RioAdmin</title>
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --accent-color: #3498db;
+      --bg-color: #f4f7f6;
+      --text-color: #333;
+      --border-color: #e0e0e0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid var(--bg-color);
+      padding-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: var(--primary-color);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f8f9fa;
+      color: #666;
+      padding: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+      font-size: 0.95rem;
+    }
+
+    tr:hover { background-color: #fafafa; }
+
+    .user-photo {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--accent-color);
+    }
+
+    .no-photo {
+      width: 50px;
+      height: 50px;
+      background: #eee;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #999;
+    }
+
+    .cargo-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background-color: #ebf5ff;
+      color: #007bff;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+
+    .date-text {
+      color: #666;
+      font-family: monospace;
+    }
+
+    .btn-voltar {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 30px;
+    }
+
+    .btn-voltar:hover {
+      background-color: #1a252f;
+      transform: translateX(-5px);
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-section">
+      <h2>Quadro de Funcionários</h2>
+    </div>
+    
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Foto</th>
+            <th>Nome Completo</th>
+            <th>Cargo</th>
+            <th>Contratação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-funcionarios">
+          <tr>
+            <td colspan="5" class="status-msg">Carregando dados...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <a href="Opocoes.html" class="btn-voltar">← Voltar ao Menu</a>
+  </div>
+
+  <script>
+    // URL exata do seu endpoint do Xano
+    const API_URL = 'https://x8ki-letl-twmt.n7.xano.io/api:r7CMbdeZ/usu_rioadmim';
+
+    async function buscarFuncionarios() {
+      const tabela = document.getElementById('tabela-funcionarios');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Erro HTTP: ${response.status}`);
+        }
+
+        const dados = await response.json();
+        
+        // O Xano pode retornar os dados direto no array ou dentro de .items
+        const lista = Array.isArray(dados) ? dados : (dados.items || []);
+
+        if (lista.length === 0) {
+          tabela.innerHTML = '<tr><td colspan="5" class="status-msg">Nenhum funcionário encontrado.</td></tr>';
+          return;
+        }
+
+        tabela.innerHTML = lista.map(func => {
+          // Ajuste os nomes das propriedades ('id', 'Nome', 'Cargo') conforme estão no Xano
+          const id = func.id || '--';
+          const nome = func.Nome || func.nome || 'Não informado';
+          const cargo = func.Cargo || func.cargo || func.Funcao || 'Colaborador';
+          
+          // Lógica de Foto
+          let fotoUrl = '';
+          if (func.Foto && typeof func.Foto === 'object' && func.Foto.url) {
+            fotoUrl = func.Foto.url;
+          } else if (typeof func.Foto === 'string' && func.Foto.trim() !== '') {
+            fotoUrl = func.Foto;
+          }
+
+          // Formatação de Data
+          const dataRaw = func.DataContratacao || func.data_contratacao || func.created_at;
+          const dataFormatada = dataRaw 
+            ? new Date(dataRaw).toLocaleDateString('pt-BR') 
+            : '--/--/----';
+
+          return `
+            <tr>
+              <td style="font-weight: bold; color: #888;">#${id}</td>
+              <td>
+                ${fotoUrl 
+                  ? `<img src="${fotoUrl}" alt="${nome}" class="user-photo" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'no-photo\\'>!</div>';">` 
+                  : `<div class="no-photo">Sem foto</div>`}
+              </td>
+              <td><strong>${nome}</strong></td>
+              <td><span class="cargo-badge">${cargo}</span></td>
+              <td class="date-text">${dataFormatada}</td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (erro) {
+        console.error("Erro na integração Xano:", erro);
+        tabela.innerHTML = `
+          <tr>
+            <td colspan="5" class="status-msg" style="color: #dc3545;">
+              <strong>Falha na conexão com a API.</strong><br>
+              <small>${erro.message}</small>
+            </td>
+          </tr>`;
+      }
+    }
+
+    // Executa ao carregar a página
+    window.onload = buscarFuncionarios;
+  </script>
+</body>
+</html>

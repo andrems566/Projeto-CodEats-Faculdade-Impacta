@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel CRUD</title>
+  <link rel="stylesheet" href="styleOpcoes.css">
+</head>
+
+<body>
+  <div class="painel-usuario">
+    <h1 class="Nome">NomeUsuáro</h1>
+    <p class="Cargo">CargoFuncionário</p>
+    <div class="foto-usuario">
+      <img src="foto-usuario.jpg" alt="Foto do Usuário">
+    </div>
+  </div>
+    
+
+  <div class="container">
+
+    <h1>Painel CRUD</h1>
+
+    <div class="menu">
+
+      <!-- USUÁRIOS -->
+      <button class="principal" onclick="toggleMenu('usuariosMenu')">
+        Usuários
+      </button>
+
+      <div class="submenu" id="usuariosMenu">
+
+        <button onclick="window.location.href='AdcUsuario.html'">
+          ➕ Adicionar
+        </button>
+
+        <button onclick="window.location.href='DeletarUsuario.html'">
+          ❌ Deletar
+        </button>
+
+        <button onclick="window.location.href='MostrarUsuarios.html'">
+          📋 Ver Lista Completa
+        </button>
+
+      </div>
+
+      <!-- COMIDAS -->
+      <button class="principal" onclick="toggleMenu('comidasMenu')">
+        Comidas
+      </button>
+
+      <div class="submenu" id="comidasMenu">
+
+        <button onclick="window.location.href='AdicionarItem.html'">
+          ➕ Adicionar
+        </button>
+
+        <button onclick="window.location.href='DeletarItem.html'">
+          ❌ Deletar
+        </button>
+
+        <button onclick="window.location.href='MostrarItens.html'">
+          📋 Ver Lista Completa
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    function toggleMenu(id){
+
+      const menu = document.getElementById(id);
+
+      if(menu.style.display === "flex"){
+
+        menu.style.display = "none";
+
+      }else{
+
+        menu.style.display = "flex";
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>

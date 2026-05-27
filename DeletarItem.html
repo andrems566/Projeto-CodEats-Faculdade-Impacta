@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deletar Produto</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+    body { background:#f4f4f4; display:flex; justify-content:center; align-items:center; height:100vh; }
+    .container { width:400px; background:white; padding:25px; border-radius:12px; box-shadow:0 0 15px rgba(0,0,0,0.2); }
+    h1 { text-align:center; margin-bottom:20px; color:#333; }
+    input { width:100%; padding:12px; margin-bottom:15px; border:1px solid #ccc; border-radius:8px; font-size:16px; }
+    button { width:100%; padding:14px; border:none; border-radius:8px; background:#dc3545; color:white; font-size:16px; cursor:pointer; transition:0.3s; }
+    button:hover { background:#b02a37; }
+    .voltar { margin-top:15px; background:#6c757d; }
+    .voltar:hover { background:#565e64; }
+    #mensagem { margin-top:15px; text-align:center; font-weight:bold; min-height: 20px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Deletar Produto</h1>
+    <input type="number" id="idProduto" placeholder="Digite o ID do produto">
+    <button onclick="deletarProduto()">❌ Deletar Produto</button>
+    <button class="voltar" onclick="window.location.href='Opocoes.html'">⬅ Voltar</button>
+    <div id="mensagem"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xano/js-sdk@latest/dist/xano.min.js"></script>
+  <script>
+// 1. Corrija a URL base: remova o nome da tabela e o parâmetro da URL base
+const xano = new XanoClient({
+  apiGroupBaseUrl: "https://x8ki-letl-twmt.n7.xano.io/api:T6Xwa3YH"
+});
+
+const inputId = document.getElementById("idProduto");
+const mensagem = document.getElementById("mensagem");
+
+// BUSCA O NOME AO DIGITAR O ID
+inputId.addEventListener('input', async () => {
+  const id = inputId.value;
+  if (!id) {
+    mensagem.innerHTML = "";
+    return;
+  }
+
+  try {
+    // 2. O método get agora concatena corretamente com a base: /produtoscadastrados/{id}
+    const response = await xano.get(`/produtoscadastrados/${id}`);
+    
+    // O SDK do Xano geralmente retorna os dados dentro de um objeto 'data' ou diretamente
+    const data = response.body || response; 
+
+    if (data && (data.nome || data.name)) {
+      const nome = data.nome || data.name;
+      mensagem.innerHTML = `Item selecionado: <span style="color: #333">${nome}</span>`;
+      mensagem.style.color = "#007bff";
+    }
+  } catch (erro) {
+    mensagem.innerHTML = "⚠️ Produto não encontrado";
+    mensagem.style.color = "orange";
+  }
+});
+
+// DELETA O PRODUTO
+async function deletarProduto() {
+  const id = inputId.value;
+
+  if (!id) {
+    mensagem.innerHTML = "Digite um ID válido";
+    mensagem.style.color = "red";
+    return;
+  }
+
+  if (!confirm("Tem certeza que deseja deletar este item permanentemente?")) return;
+
+  try {
+    // 3. Chamada de delete corrigida
+    await xano.delete(`/produtoscadastrados/${id}`);
+    
+    mensagem.innerHTML = "✅ Produto deletado com sucesso!";
+    mensagem.style.color = "green";
+    inputId.value = ""; 
+  } catch (erro) {
+    console.error(erro);
+    mensagem.innerHTML = "❌ Erro ao deletar: Verifique o ID ou permissões.";
+    mensagem.style.color = "red";
+  }
+}
+  </script>
+</body>
+</html>

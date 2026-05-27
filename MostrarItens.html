@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <link rel="stylesheet" href="style.css">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabela Xano</title>
+</head>
+
+<body>
+  <div class="container">
+    <h2></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Descrição</th>
+          <th>Valor</th>
+          <th>Imagem</th>
+          <th>Quantidade Em Estoque</th>
+          <th>id</th>
+
+        </tr>
+      </thead>
+      <tbody id="tabela-usuarios">
+        <tr><td colspan="7">Carregando dados...</td></tr>
+      </tbody>
+    </table>
+    <button onclick="window.location.href='Opocoes.html'">Voltar</button>
+  </div>
+
+  <script>
+      async function carregarUsuarios() {
+      const url = 'https://x8ki-letl-twmt.n7.xano.io/api:T6Xwa3YH/produtoscadastrados';
+      const tabela = document.getElementById('tabela-usuarios');
+
+      try {
+        const response = await fetch(url);
+        
+        if (!response.ok) throw new Error('Erro na requisição');
+
+        const usuarios = await response.json();
+        tabela.innerHTML = "";
+
+        // Se o Xano retornar um array direto ou um objeto com .items
+        const lista = Array.isArray(usuarios) ? usuarios : usuarios.items;
+
+        lista.forEach(usuario => {
+  // Tenta pegar o valor de diferentes variações de nome de coluna
+  const estoque = usuario.QuantidadeEstoque ?? usuario.quantidade_estoque ?? usuario.estoque ?? '0';
+  
+  const imgUrl = usuario.Imagem && usuario.Imagem.url ? usuario.Imagem.url : '';
+
+  tabela.innerHTML += `
+    <tr>
+      <td>${usuario.Nome || 'N/A'}</td>
+      <td>${usuario.Descricao || 'N/A'}</td>
+      <td>R$ ${usuario.Valor || '0'}</td>
+      <td>
+        ${imgUrl ? `<img src="${imgUrl}" alt="Imagem" style="width: 100px; height: auto;">` : 'Sem imagem'}
+      </td>
+      <td>${estoque}</td>
+      <td>${usuario.id || 'N/A'}</td>
+    </tr>
+  `;
+});
+      } catch (erro) {
+        console.error("Erro ao buscar dados:", erro);
+        tabela.innerHTML = `<tr><td colspan="3" style="color:red">Erro ao carregar dados.</td></tr>`;
+      }
+    }
+
+    // Inicia a chamada
+    carregarUsuarios();
+  </script>
+</body>
+</html>

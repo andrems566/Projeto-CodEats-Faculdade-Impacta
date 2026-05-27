@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastrar Produto | ConeXano</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #f9fafb; }
+    .input-field { @apply mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-3 border; }
+    .label-text { @apply block text-sm font-semibold text-gray-700; }
+  </style>
+</head>
+<body class="py-12 px-4">
+
+  <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div class="bg-blue-600 p-6">
+      <h1 class="text-2xl font-bold text-white text-center">ConeXano - Novo Produto</h1>
+      <p class="text-blue-100 text-center text-sm mt-1">Preencha os detalhes para cadastrar no estoque</p>
+    </div>
+
+    <form id="formProduto" class="p-8 space-y-6">
+      
+      <!-- Nome -->
+      <div>
+        <label class="label-text" for="nome">Nome do Produto</label>
+        <input type="text" id="nome" class="input-field" placeholder="Ex: Coxinha Especial" required>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Valor -->
+        <div>
+          <label class="label-text" for="valor">Preço de Venda (R$)</label>
+          <input type="number" id="valor" step="0.01" class="input-field" placeholder="0,00" required>
+        </div>
+        <!-- Categoria -->
+        <div>
+          <label class="label-text" for="categoria">Categoria</label>
+          <select id="categoria" class="input-field" required>
+            <option value="Comida">Comida</option>
+            <option value="Bebida">Bebida</option>
+            <option value="Doce">Doce</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Descrição -->
+      <div>
+        <label class="label-text" for="descricao">Descrição Detalhada</label>
+        <textarea id="descricao" rows="3" class="input-field" placeholder="Ingredientes, tamanho, etc..."></textarea>
+      </div>
+
+      <!-- Imagem -->
+      <div>
+        <label class="label-text" for="imagem">URL da Imagem</label>
+        <input type="url" id="imagem" class="input-field" placeholder="https://linkdaimagem.com/foto.jpg">
+      </div>
+
+      <!-- Estoque -->
+      <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+        <div class="flex items-center justify-between mb-4">
+          <label class="label-text" for="estoque">Quantidade em Estoque</label>
+          <div class="flex items-center space-x-2">
+            <input type="checkbox" id="semEstimativa" class="h-4 w-4 text-blue-600 rounded border-gray-300">
+            <label for="semEstimativa" class="text-xs text-gray-500 uppercase font-bold">Sem estimativa</label>
+          </div>
+        </div>
+        <input type="number" id="estoque" class="input-field" value="0">
+      </div>
+
+      <!-- Toggles/Opções -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 py-2">
+        <div class="flex items-center space-x-3">
+          <input type="checkbox" id="familia" class="h-5 w-5 text-blue-600 rounded border-gray-300">
+          <label for="familia" class="text-sm font-medium text-gray-700">Tamanho Família?</label>
+        </div>
+        <div class="flex items-center space-x-3">
+          <input type="checkbox" id="feitoHora" class="h-5 w-5 text-blue-600 rounded border-gray-300">
+          <label for="feitoHora" class="text-sm font-medium text-gray-700">Feito na Hora?</label>
+        </div>
+      </div>
+
+      <!-- Botões -->
+      <div class="flex flex-col sm:flex-row gap-4 pt-4">
+        <button type="button" onclick="history.back()" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-50 transition">
+          Cancelar
+        </button>
+        <button type="submit" id="btnSubmit" class="flex-[2] bg-blue-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition disabled:opacity-50">
+          Salvar Produto
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xano/js-sdk@latest/dist/xano.min.js"></script>
+  <script>
+    window.onload = () => {
+      const { XanoClient } = window.xano;
+      const xano = new XanoClient({
+        apiGroupBaseUrl: "https://x8ki-letl-twmt.n7.xano.io/api:T6Xwa3YH"
+      });
+
+      const form = document.getElementById("formProduto");
+      const semEstimativa = document.getElementById("semEstimativa");
+      const estoqueInput = document.getElementById("estoque");
+      const btnSubmit = document.getElementById("btnSubmit");
+
+      // Desabilitar estoque se "Sem estimativa" estiver marcado
+      semEstimativa.addEventListener('change', () => {
+        estoqueInput.disabled = semEstimativa.checked;
+        estoqueInput.classList.toggle('bg-gray-100', semEstimativa.checked);
+        if (semEstimativa.checked) estoqueInput.value = "";
+      });
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = `
+          <svg class="animate-spin h-5 w-5 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        `;
+
+        const payload = {
+          Nome: document.getElementById("nome").value,
+          Descricao: document.getElementById("descricao").value,
+          Valor: parseFloat(document.getElementById("valor").value) || 0,
+          Tamanho_Familia: document.getElementById("familia").checked,
+          categorias: document.getElementById("categoria").value,
+          QuantidadeEstoque: semEstimativa.checked ? null : parseInt(estoqueInput.value) || 0,
+          Feito_na_hora: document.getElementById("feitoHora").checked,
+          Imagem: document.getElementById("imagem").value
+        };
+
+        try {
+          // Chamada para a API
+          const response = await xano.post('/produtoscadastrados', payload);
+          
+          if (response.success || response.id) {
+            alert("✅ Produto cadastrado com sucesso!");
+            form.reset();
+            estoqueInput.disabled = false;
+            estoqueInput.classList.remove('bg-gray-100');
+          } else {
+            throw new Error(response.message || "Erro no servidor");
+          }
+        } catch (error) {
+          alert("❌ Erro ao salvar: " + error.message);
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.innerText = "Salvar Produto";
+        }
+      };
+    };
+  </script>
+</body>
+</html>

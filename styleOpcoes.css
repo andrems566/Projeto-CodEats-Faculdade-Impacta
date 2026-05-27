@@ -1,0 +1,94 @@
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#f4f4f4;
+      height:100vh;
+    }
+
+    .container{
+      width:400px;
+      background:white;
+      padding:25px;
+      border-radius:12px;
+      box-shadow:0 0 15px rgba(0,0,0,0.2);
+      align-items:center;
+      display:flex;
+      flex-direction:column;
+      margin:50px auto;
+
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+      color:#333;
+    }
+
+    .menu{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    button{
+      padding:14px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:16px;
+      transition:0.3s;
+    }
+
+    .painel-usuario{
+      background:#007bff;
+      color:white;
+      padding:20px;
+      border-radius:12px;
+      text-align:center;
+      margin-bottom:30px;
+      width:max-content;
+        margin:20px auto;
+    }
+    .foto-usuario {
+      width:80px;
+      height:80px;
+      border-radius:50%;
+      margin-top:10px;
+      background:#e9e9e9;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        margin-left:auto;
+        margin-right:auto;
+    }
+    .principal{
+      background:#007bff;
+      color:white;
+    }
+
+    .principal:hover{
+      background:#0056b3;
+    }
+
+    .submenu{
+      display:none;
+      flex-direction:column;
+      gap:10px;
+      margin-top:10px;
+      padding-left:20px;
+    }
+
+    .submenu button{
+      background:#e9e9e9;
+      color:#333;
+    }
+
+    .submenu button:hover{
+      background:#d4d4d4;
+    }

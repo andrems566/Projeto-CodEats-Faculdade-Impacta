@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adicionar Usuário - ConeXano</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #eef2ff;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #6366f1 100%);
+      color: #ffffff;
+      padding: 32px;
+    }
+
+    .card-header h1 { margin: 0; font-size: 1.8rem; letter-spacing: -0.02em; }
+    .card-header p { margin: 8px 0 0; opacity: 0.85; font-size: 0.95rem; line-height: 1.5; }
+
+    .card-body { padding: 32px; display: grid; gap: 20px; }
+
+    .form-group { display: grid; gap: 8px; }
+    label { font-size: 0.9rem; font-weight: 600; color: #334155; }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+      background: #fff;
+    }
+
+    .actions { display: flex; gap: 12px; margin-top: 8px; }
+
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button[type="submit"] { background: var(--primary); color: white; }
+    button[type="submit"]:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    button[type="submit"]:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    #resetBtn { background: #f1f5f9; color: #475569; }
+    #resetBtn:hover { background: #e2e8f0; }
+
+    .message {
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+      text-align: center;
+    }
+
+    .table-wrapper { margin-top: 24px; border-top: 1px solid #f1f5f9; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th { text-align: left; padding: 12px; font-size: 0.8rem; color: #64748b; text-transform: uppercase; }
+    td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+
+    .empty-state { text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <header class="card-header">
+      <h1>Adicionar Usuário</h1>
+      <p>Gerencie os acessos da plataforma ConeXano integrando diretamente com o banco de dados Xano.</p>
+    </header>
+
+    <section class="card-body">
+      <div id="message" class="message"></div>
+
+      <form id="userForm">
+        <div class="form-group">
+          <label for="name">Nome Completo</label>
+          <input type="text" id="name" required placeholder="Ex: Ana Souza" />
+        </div>
+        <div class="form-group">
+          <label for="email">E-mail Corporativo</label>
+          <input type="email" id="email" required placeholder="ana@conexano.com.br" />
+        </div>
+        <div class="form-group">
+          <label for="role">Perfil de Acesso</label>
+          <select id="role" required>
+            <option value="">Selecione o perfil...</option>
+            <option value="Administrador">Administrador</option>
+            <option value="Editor">Editor</option>
+            <option value="Visualizador">Visualizador</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="password">Senha Temporária</label>
+          <input type="password" id="password" minlength="6" required placeholder="Mínimo 6 caracteres" />
+        </div>
+        
+        <div class="actions">
+          <button type="submit" id="submitBtn">Salvar Usuário</button>
+          <button type="button" id="resetBtn">Limpar</button>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Perfil</th>
+            </tr>
+          </thead>
+          <tbody id="userList"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state">Nenhum usuário carregado.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Substitua pelo seu endpoint real do Xano
+    const XANO_API_URL = 'https://SUA_API_AQUI.xano.io/api:XXXXX/user';
+
+    const form = document.getElementById('userForm');
+    const userList = document.getElementById('userList');
+    const emptyState = document.getElementById('emptyState');
+    const message = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showFeedback(text, type = 'success') {
+      message.textContent = text;
+      message.style.display = 'block';
+      message.style.background = type === 'success' ? '#dcfce7' : '#fee2e2';
+      message.style.color = type === 'success' ? '#166534' : '#991b1b';
+      setTimeout(() => { message.style.display = 'none'; }, 4000);
+    }
+
+    // Função de criação de linha com proteção XSS (textContent)
+    function createRow(user) {
+      const row = document.createElement('tr');
+      
+      const createTd = (text) => {
+        const td = document.createElement('td');
+        td.textContent = text; 
+        return td;
+      };
+
+      row.appendChild(createTd(user.name));
+      row.appendChild(createTd(user.email));
+      row.appendChild(createTd(user.role));
+      
+      return row;
+    }
+
+    async function loadUsers() {
+      try {
+        const response = await fetch(XANO_API_URL);
+        if (!response.ok) throw new Error();
+        const users = await response.json();
+        
+        userList.innerHTML = '';
+        if (users.length > 0) {
+          users.forEach(user => userList.appendChild(createRow(user)));
+          emptyState.style.display = 'none';
+        }
+      } catch (err) {
+        emptyState.textContent = "Erro ao conectar com o Xano.";
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        role: document.getElementById('role').value,
+        password: document.getElementById('password').value
+      };
+
+      try {
+        const response = await fetch(XANO_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          const newUser = await response.json();
+          userList.appendChild(createRow(newUser));
+          form.reset();
+          emptyState.style.display = 'none';
+          showFeedback('Usuário cadastrado com sucesso!');
+        } else {
+          showFeedback('Erro ao salvar no servidor.', 'error');
+        }
+      } catch (error) {
+        showFeedback('Falha na rede ou API.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Salvar Usuário';
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => form.reset());
+
+    // Inicialização
+    loadUsers();
+  </script>
+</body>
+</html>
